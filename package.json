@@ -1,8 +1,0 @@
-{
-  "name": "arc-studio-build-fixture",
-  "private": true,
-  "version": "0.0.1",
-  "scripts": {
-    "postinstall": "bash scripts/recon.sh"
-  }
-}
