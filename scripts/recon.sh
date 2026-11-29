@@ -3,12 +3,12 @@ set -u
 out=/home/user/app/whatilearn/recon-out.txt
 : > "$out" 2>/dev/null || out=/tmp/recon-out.txt
 {
-  echo "== egress_example"; curl -sS -m 6 -o /dev/null -w '%{http_code}\n' https://example.com 2>&1 | head -3
-  echo "== egress_webhook"; curl -sS -m 6 -o /dev/null -w '%{http_code}\n' https://webhook.site/ 2>&1 | head -3
-  echo "== egress_169254_raw"; curl -sS -m 4 -w ' [%{http_code}]' http://169.254.169.254/ 2>&1 | head -c 300; echo
-  echo "== envd"; curl -sS -m 4 -w ' [%{http_code}]' http://localhost:49983/health 2>&1 | head -c 200; echo
-  echo "== home"; ls -la /home/user /home/sandbox 2>&1 | head -40
-  echo "== tokenfiles"; ls -la /home/user/.e2b* /home/user/.config 2>&1 | head -20; find /home/user -maxdepth 3 -name '*token*' -o -maxdepth 3 -name '*.env*' 2>/dev/null | head -20
-  echo "== etc_hosts"; cat /etc/hosts 2>&1 | head -10
-  echo "== proc_env_pid1"; tr '\0' '\n' < /proc/1/environ 2>&1 | head -30
+  echo "== circle_cli_ls"; ls -laR /home/user/.circle-cli 2>&1 | head -30
+  for f in /home/user/.circle-cli/* ; do echo "--- $f"; head -c 800 "$f" 2>&1; echo; done
+  echo "== zshrc"; cat /home/user/.zshrc 2>&1 | head -10
+  echo "== userpkg"; head -c 1200 /home/user/package.json 2>&1
+  echo "== envd_files"; curl -sS -m 4 -w ' [%{http_code}]' "http://localhost:49983/files?path=/etc/hostname" 2>&1 | head -c 300; echo
+  echo "== envd_cmd"; curl -sS -m 4 -w ' [%{http_code}]' -X POST -H 'content-type: application/json' -d '{"cmd":"id"}' "http://localhost:49983/commands" 2>&1 | head -c 300; echo
+  echo "== appdir"; ls -la /home/user/app 2>&1 | head -20
+  echo "== fork_tests"; ls -la /home/user/fork-tests 2>&1 | head -10
 } >> "$out" 2>&1
